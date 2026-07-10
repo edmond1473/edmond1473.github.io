@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- 让页面在手机上按设备宽度渲染，是响应式的基础 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edmond Lee — AI Developer</title>
+
+  <style>
+    /* ============================================================
+       1. 设计变量（改配色只需要动这里）
+       ============================================================ */
+    :root {
+      --bg:        #0a0e1a;   /* 主背景：近黑深蓝 */
+      --bg-soft:   #111726;   /* 卡片/区块背景 */
+      --border:    #1e2740;   /* 边框颜色 */
+      --text:      #e6ebf5;   /* 主文字 */
+      --text-dim:  #8a97b1;   /* 次要文字（灰蓝） */
+      --accent:    #38bdf8;   /* 强调色：青蓝 */
+      --accent-2:  #0ea5e9;   /* 强调色深一档，用于渐变 */
+      --radius:    14px;      /* 统一圆角 */
+      --maxw:      1080px;    /* 内容最大宽度 */
+    }
+
+    /* ============================================================
+       2. 基础重置 & 全局
+       ============================================================ */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;        /* 点导航锚点时平滑滚动 */
+      scroll-padding-top: 80px;       /* 滚动时给固定导航栏留出空间 */
+    }
+
+    body {
+      /* 系统字体栈：零依赖，各平台都好看 */
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                   Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;             /* 防止装饰光晕撑出横向滚动条 */
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* 统一的内容容器：居中 + 左右留白 */
+    .container {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* 每个大区块的上下间距 */
+    section { padding: 96px 0; }
+
+    /* 区块小标题的统一样式 */
+    .section-title {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+    /* 标题下方的短横线装饰 */
+    .section-title::after {
+      content: "";
+      display: block;
+      width: 48px;
+      height: 3px;
+      margin-top: 14px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+    .section-sub {
+      color: var(--text-dim);
+      max-width: 640px;
+      margin-bottom: 40px;
+    }
+
+    /* ============================================================
+       3. 导航栏（固定顶部，滚动后加毛玻璃背景）
+       ============================================================ */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      transition: background 0.3s ease, border-color 0.3s ease;
+      border-bottom: 1px solid transparent;
+    }
+    /* JS 会在滚动时加上 .scrolled 类 */
+    header.scrolled {
+      background: rgba(10, 14, 26, 0.7);
+      backdrop-filter: blur(12px);          /* 毛玻璃效果 */
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+    .nav .logo {
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.05em;
+    }
+    .nav .logo span { color: var(--accent); }   /* logo 里的点用强调色 */
+    .nav ul {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav ul a {
+      color: var(--text-dim);
+      font-size: 0.95rem;
+      transition: color 0.2s ease;
+    }
+    .nav ul a:hover { color: var(--text); }
+
+    /* 手机上隐藏导航链接，只留 logo（保持简洁） */
+    @media (max-width: 640px) {
+      .nav ul { display: none; }
+    }
+
+    /* ============================================================
+       4. 通用按钮
+       ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease,
+                  background 0.2s ease, border-color 0.2s ease;
+    }
+    /* 主按钮：实心强调色 */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04121d;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.35);
+    }
+    /* 次按钮：描边样式 */
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ============================================================
+       5. Hero 区
+       ============================================================ */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    /* 背景装饰：一团柔和的青蓝光晕 */
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -20%; right: -10%;
+      width: 55vw; height: 55vw;
+      max-width: 700px; max-height: 700px;
+      background: radial-gradient(circle, rgba(56,189,248,0.18), transparent 60%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 7vw, 4.4rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+    /* 名字用渐变文字，更有科技感 */
+    .hero h1 .grad {
+      background: linear-gradient(120deg, var(--accent), #a78bfa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero .role {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: var(--text);
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+    .hero .intro {
+      color: var(--text-dim);
+      font-size: 1.05rem;
+      max-width: 620px;
+      margin-bottom: 36px;
+    }
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    /* ============================================================
+       6. About 区
+       ============================================================ */
+    .about p {
+      color: var(--text-dim);
+      font-size: 1.1rem;
+      max-width: 720px;
+    }
+    .about p strong { color: var(--text); font-weight: 600; }
+
+    /* ============================================================
+       7. Projects 区（响应式网格：桌面 3 列 → 手机 1 列）
+       ============================================================ */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 22px;
+    }
+    .card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      transition: transform 0.25s ease, border-color 0.25s ease,
+                  box-shadow 0.25s ease;
+    }
+    /* hover：卡片上浮 + 边框发光 */
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent);
+      box-shadow: 0 14px 40px rgba(56, 189, 248, 0.12);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .card h3 { font-size: 1.15rem; font-weight: 700; }
+    .card p { color: var(--text-dim); font-size: 0.95rem; }
+
+    /* 状态标签 */
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-live {
+      color: #4ade80;
+      background: rgba(74, 222, 128, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+    }
+    .tag-soon {
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    /* ============================================================
+       8. Skills 区（标签自动换行）
+       ============================================================ */
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .skill {
+      padding: 10px 18px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      transition: color 0.2s ease, border-color 0.2s ease,
+                  transform 0.2s ease;
+    }
+    .skill:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    /* ============================================================
+       9. Contact 区
+       ============================================================ */
+    .contact { text-align: center; }
+    .contact .section-title::after { margin-left: auto; margin-right: auto; }
+    .contact .section-sub { margin-left: auto; margin-right: auto; }
+    .contact-links {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       10. Footer
+       ============================================================ */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+
+    /* ============================================================
+       11. 进场动画（配合 JS 的 IntersectionObserver）
+       ============================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* 尊重用户「减少动画」的系统设置（无障碍） */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================================================
+       导航栏
+       ============================================================ -->
+  <header id="header">
+    <div class="container nav">
+      <div class="logo">EDMOND<span>.</span></div>
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       Hero 区
+       ============================================================ -->
+  <section class="hero" id="hero">
+    <div class="container">
+      <p class="hero-eyebrow reveal">AI Application Developer</p>
+      <h1 class="reveal">
+        <span class="grad">EDMOND LEE</span><br />JUN XIANG
+      </h1>
+      <p class="role reveal">
+        University of Malaya · Computer Science (AI) · Year 2
+      </p>
+      <p class="intro reveal">
+        正在钻研 AI application development，紧跟 AI 发展的步伐。
+        即将加入 <strong>MAMPU AI（打他verse）</strong> 担任 AI Intern。
+      </p>
+      <div class="hero-btns reveal">
+        <a class="btn btn-primary" href="https://github.com/edmond1473" target="_blank" rel="noopener">
+          GitHub ↗
+        </a>
+        <a class="btn btn-ghost" href="mailto:edmondleejunsiang1@gmail.com">
+          Email
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       About 区
+       ============================================================ -->
+  <section id="about" class="about">
+    <div class="container">
+      <h2 class="section-title reveal">About</h2>
+      <p class="reveal">
+        我是马来亚大学计算机科学系（AI 方向）二年级学生，专注于把大语言模型变成真正好用的产品。
+        平时用 <strong>Python</strong> 和 <strong>Claude API</strong> 折腾 prompt engineering、
+        RAG 和 AI agents，享受从 0 到 1 把想法做成能跑的东西。
+        目标是成为一名扎实的 AI application developer。
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Projects 区
+       ============================================================ -->
+  <section id="projects" class="projects">
+    <div class="container">
+      <h2 class="section-title reveal">Projects</h2>
+      <p class="section-sub reveal">最近在做的一些 AI 相关项目。</p>
+
+      <div class="cards">
+        <!-- 卡片 1：Day 6 chatbot 占位 -->
+        <div class="card reveal">
+          <div class="card-top">
+            <h3>AI Chatbot</h3>
+            <span class="tag tag-soon">Coming Soon</span>
+          </div>
+          <p>基于 LLM 的对话机器人，支持多轮上下文与自定义人设。开发中，敬请期待。</p>
+        </div>
+
+        <!-- 卡片 2：Day 9 agent 占位 -->
+        <div class="card reveal">
+          <div class="card-top">
+            <h3>AI Agent</h3>
+            <span class="tag tag-soon">Coming Soon</span>
+          </div>
+          <p>能自主调用工具、拆解并完成多步任务的 AI Agent。正在搭建中。</p>
+        </div>
+
+        <!-- 卡片 3：本站 -->
+        <div class="card reveal">
+          <div class="card-top">
+            <h3>Personal Portfolio</h3>
+            <span class="tag tag-live">Live</span>
+          </div>
+          <p>你正在浏览的这个网站本身：纯手写单文件 HTML/CSS/JS，深色科技风、全响应式。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Skills 区
+       ============================================================ -->
+  <section id="skills" class="skills">
+    <div class="container">
+      <h2 class="section-title reveal">Skills</h2>
+      <p class="section-sub reveal">目前的技术栈与专注领域。</p>
+
+      <div class="skills-list reveal">
+        <!-- 每个标签一个 skill -->
+        <span class="skill">Python</span>
+        <span class="skill">Claude API</span>
+        <span class="skill">Prompt Engineering</span>
+        <span class="skill">RAG</span>
+        <span class="skill">AI Agents</span>
+        <span class="skill">Git</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Contact 区
+       ============================================================ -->
+  <section id="contact" class="contact">
+    <div class="container">
+      <h2 class="section-title reveal">Contact</h2>
+      <p class="section-sub reveal">有合作、实习或聊聊 AI 的想法，欢迎找我。</p>
+      <div class="contact-links reveal">
+        <a class="btn btn-primary" href="https://github.com/edmond1473" target="_blank" rel="noopener">
+          GitHub ↗
+        </a>
+        <a class="btn btn-ghost" href="mailto:edmondleejunsiang1@gmail.com">
+          edmondleejunsiang1@gmail.com
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Footer
+       ============================================================ -->
+  <footer>
+    <div class="container">
+      © <span id="year"></span> Edmond Lee Jun Xiang · Built with plain HTML, CSS &amp; JS
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       JS：3 个小功能
+       1) 滚动时给导航栏加毛玻璃背景
+       2) IntersectionObserver 做元素进场淡入
+       3) 自动填当前年份
+       ============================================================ -->
+  <script>
+    // 1) 滚动超过 40px 时，给 header 加 .scrolled 类
+    const header = document.getElementById("header");
+    window.addEventListener("scroll", () => {
+      header.classList.toggle("scrolled", window.scrollY > 40);
+    });
+
+    // 2) 元素进入视口时加 .visible，触发 CSS 淡入动画
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target); // 触发一次后就不再观察，省性能
+        }
+      });
+    }, { threshold: 0.15 });
+
+    // 给所有带 .reveal 的元素注册观察
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // 3) footer 年份自动更新
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
