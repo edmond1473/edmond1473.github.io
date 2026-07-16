@@ -239,6 +239,9 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 26px;
+      /* 纵向弹性布局：让底部的 GitHub 链接在每张卡片里对齐 */
+      display: flex;
+      flex-direction: column;
       transition: transform 0.25s ease, border-color 0.25s ease,
                   box-shadow 0.25s ease;
     }
@@ -278,6 +281,36 @@
       background: rgba(251, 191, 36, 0.12);
       border: 1px solid rgba(251, 191, 36, 0.3);
     }
+
+    /* 卡片里的技术标签（复用胶囊风格，尺寸更小巧） */
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 20px;
+    }
+    .card-tag {
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 999px;
+      color: var(--text-dim);
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px solid var(--border);
+    }
+    /* 卡片底部指向 GitHub 的链接（margin-top:auto 把它推到卡片底部） */
+    .card-link {
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      transition: gap 0.2s ease, color 0.2s ease;
+    }
+    .card-link:hover { color: var(--accent-2); gap: 10px; }
 
     /* ============================================================
        8. Skills 区（标签自动换行）
@@ -416,31 +449,57 @@
       <p class="section-sub reveal">最近在做的一些 AI 相关项目。</p>
 
       <div class="cards">
-        <!-- 卡片 1：Day 6 chatbot 占位 -->
+        <!-- 卡片 1：AI Document-Analysis Agent -->
         <div class="card reveal">
           <div class="card-top">
-            <h3>AI Chatbot</h3>
-            <span class="tag tag-soon">Coming Soon</span>
+            <h3>AI Document-Analysis Agent</h3>
+            <span class="tag tag-live">Live</span>
           </div>
-          <p>基于 LLM 的对话机器人，支持多轮上下文与自定义人设。开发中，敬请期待。</p>
+          <p>An AI agent that reads documents and generates structured reports, built with tool use (function calling) and an agent loop. Uses a subagent architecture for section analysis.</p>
+          <div class="card-tags">
+            <span class="card-tag">Python</span>
+            <span class="card-tag">Anthropic SDK</span>
+            <span class="card-tag">Tool Use</span>
+            <span class="card-tag">Agent</span>
+          </div>
+          <a class="card-link" href="https://github.com/edmond1473/report-agent" target="_blank" rel="noopener">
+            View on GitHub ↗
+          </a>
         </div>
 
-        <!-- 卡片 2：Day 9 agent 占位 -->
+        <!-- 卡片 2：Multilingual Portfolio Chatbot (RAG) -->
         <div class="card reveal">
           <div class="card-top">
-            <h3>AI Agent</h3>
-            <span class="tag tag-soon">Coming Soon</span>
+            <h3>Multilingual Portfolio Chatbot (RAG)</h3>
+            <span class="tag tag-live">Live</span>
           </div>
-          <p>能自主调用工具、拆解并完成多步任务的 AI Agent。正在搭建中。</p>
+          <p>A web chatbot with a Flask backend and Claude API integration, using retrieval-augmented generation to answer questions grounded in my project data. Supports Malay, Chinese, and English.</p>
+          <div class="card-tags">
+            <span class="card-tag">Python</span>
+            <span class="card-tag">Flask</span>
+            <span class="card-tag">RAG</span>
+            <span class="card-tag">Claude API</span>
+          </div>
+          <a class="card-link" href="https://github.com/edmond1473/web-chatbot-rag" target="_blank" rel="noopener">
+            View on GitHub ↗
+          </a>
         </div>
 
         <!-- 卡片 3：本站 -->
         <div class="card reveal">
           <div class="card-top">
-            <h3>Personal Portfolio</h3>
+            <h3>Personal Portfolio Website</h3>
             <span class="tag tag-live">Live</span>
           </div>
-          <p>你正在浏览的这个网站本身：纯手写单文件 HTML/CSS/JS，深色科技风、全响应式。</p>
+          <p>This site — a responsive, zero-dependency portfolio built with an AI-assisted development workflow and deployed to GitHub Pages.</p>
+          <div class="card-tags">
+            <span class="card-tag">HTML</span>
+            <span class="card-tag">CSS</span>
+            <span class="card-tag">GitHub Pages</span>
+          </div>
+          <a class="card-link" href="https://github.com/edmond1473/edmond1473.github.io" target="_blank" rel="noopener">
+            View on GitHub ↗
+          </a>
         </div>
       </div>
     </div>
