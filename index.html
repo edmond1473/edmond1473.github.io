@@ -378,6 +378,195 @@
       html { scroll-behavior: auto; }
       .reveal { opacity: 1; transform: none; transition: none; }
     }
+
+    /* ============================================================
+       12. 聊天 Widget（右下角浮动按钮 + 展开面板）
+           —— 独立一块，配色全部复用上面的 CSS 变量
+       ============================================================ */
+    /* 整个 widget 固定在右下角，层级高于导航栏(z-index:100) */
+    .chat-widget {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 1000;
+      /* 右下角对齐：FAB 在下，面板从它上方展开 */
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    /* ---- 圆形浮动按钮（FAB）---- */
+    .chat-fab {
+      width: 60px;
+      height: 60px;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      /* 复用主按钮同款渐变与深色图标 */
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04121d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .chat-fab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(56, 189, 248, 0.5);
+    }
+    .chat-fab svg { width: 26px; height: 26px; display: block; }
+    /* 面板打开时把气泡图标换成关闭态（旋转微缩，纯视觉反馈） */
+    .chat-widget.open .chat-fab .icon-chat { display: none; }
+    .chat-fab .icon-close { display: none; }
+    .chat-widget.open .chat-fab .icon-close { display: block; }
+
+    /* ---- 聊天面板 ---- */
+    .chat-panel {
+      width: 360px;
+      height: min(520px, 70vh);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform-origin: bottom right;
+      /* 默认收起：透明 + 缩小下移 + 不可交互 */
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(12px) scale(0.96);
+      transition: opacity 0.25s ease, transform 0.25s ease,
+                  visibility 0.25s ease;
+    }
+    /* 展开态 */
+    .chat-widget.open .chat-panel {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    /* 面板顶栏 */
+    .chat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.04);
+    }
+    .chat-head .title {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+    .chat-head .subtitle {
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      margin-top: 2px;
+    }
+    .chat-close {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 1.3rem;
+      line-height: 1;
+      padding: 4px;
+      border-radius: 8px;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+    .chat-close:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+
+    /* 消息滚动区 */
+    .chat-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 单条消息气泡 */
+    .msg {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      white-space: pre-wrap;      /* 保留换行 */
+      word-break: break-word;
+    }
+    /* bot 在左：深底 + 描边 */
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    /* user 在右：accent 渐变 + 深色字 */
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04121d;
+      font-weight: 500;
+      border-bottom-right-radius: 4px;
+    }
+
+    /* 底部输入区 */
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .chat-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .chat-input:focus { border-color: var(--accent); }
+    .chat-input::placeholder { color: var(--text-dim); }
+    .chat-send {
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04121d;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .chat-send:hover { transform: translateY(-1px); }
+    .chat-send:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* 手机端：面板自适应变窄，不占满全屏、不挡正文 */
+    @media (max-width: 640px) {
+      .chat-widget { right: 16px; bottom: 16px; }
+      .chat-panel {
+        width: calc(100vw - 32px);
+        height: min(70vh, 460px);
+      }
+      .chat-fab { width: 54px; height: 54px; }
+    }
+
+    /* 无障碍：关掉展开动画的位移 */
+    @media (prefers-reduced-motion: reduce) {
+      .chat-panel { transition: opacity 0.2s ease, visibility 0.2s ease; transform: none; }
+      .chat-widget.open .chat-panel { transform: none; }
+    }
   </style>
 </head>
 
@@ -553,6 +742,51 @@
   </footer>
 
   <!-- ============================================================
+       聊天 Widget（新增的独立一块 · 右下角浮动）
+       FAB 按钮 + 可展开面板。JS 的展开/发送逻辑见下方 script。
+       ============================================================ -->
+  <div class="chat-widget" id="chat-widget">
+
+    <!-- 展开的聊天面板（默认 CSS 收起） -->
+    <section class="chat-panel" id="chat-panel"
+             role="dialog" aria-label="Chat with Edmond's assistant" aria-hidden="true">
+      <div class="chat-head">
+        <div>
+          <div class="title">Ask me anything</div>
+          <div class="subtitle">AI assistant · 可用中/英/马来语</div>
+        </div>
+        <button class="chat-close" id="chat-close" type="button" aria-label="Close chat">&times;</button>
+      </div>
+
+      <!-- 消息滚动区：初始放一条 bot 欢迎气泡 -->
+      <div class="chat-log" id="chat-log">
+        <div class="msg bot">Hi！我是 Edmond 的 AI 助手，想了解他的项目或背景都可以问我 👋</div>
+      </div>
+
+      <!-- 底部输入区（用 form 让回车即可发送） -->
+      <form class="chat-form" id="chat-form">
+        <input class="chat-input" id="chat-input" type="text"
+               placeholder="输入消息…" autocomplete="off" />
+        <button class="chat-send" id="chat-send" type="submit">发送</button>
+      </form>
+    </section>
+
+    <!-- 圆形浮动按钮：纯 SVG 聊天气泡图标 + 关闭态图标 -->
+    <button class="chat-fab" id="chat-fab" type="button" aria-label="Open chat">
+      <!-- 聊天气泡（默认） -->
+      <svg class="icon-chat" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.5 8.5 0 0 1-.9-3.8 8.38 8.38 0 0 1 8.5-8.5 8.38 8.38 0 0 1 8.5 8.5z"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <!-- 关闭态（打开面板时显示） -->
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M18 6 6 18M6 6l12 12"
+              stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ============================================================
        JS：3 个小功能
        1) 滚动时给导航栏加毛玻璃背景
        2) IntersectionObserver 做元素进场淡入
@@ -580,6 +814,81 @@
 
     // 3) footer 年份自动更新
     document.getElementById("year").textContent = new Date().getFullYear();
+
+    // ============================================================
+    // 4) 聊天 Widget：展开/收起 + 发送消息
+    //    后端跑在 Render；key 只在后端，前端绝不出现。
+    // ============================================================
+    (function () {
+      const API = "https://web-chatbot-rag.onrender.com/chat";
+
+      const widget = document.getElementById("chat-widget");
+      const panel  = document.getElementById("chat-panel");
+      const fab    = document.getElementById("chat-fab");
+      const closeBtn = document.getElementById("chat-close");
+      const log    = document.getElementById("chat-log");
+      const form   = document.getElementById("chat-form");
+      const input  = document.getElementById("chat-input");
+      const sendBtn = document.getElementById("chat-send");
+
+      // --- 展开 / 收起 ---
+      function setOpen(open) {
+        widget.classList.toggle("open", open);
+        panel.setAttribute("aria-hidden", open ? "false" : "true");
+        fab.setAttribute("aria-label", open ? "Close chat" : "Open chat");
+        if (open) input.focus();
+      }
+      fab.addEventListener("click", () => setOpen(!widget.classList.contains("open")));
+      closeBtn.addEventListener("click", () => setOpen(false));
+      // Esc 关闭（无障碍小加分）
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && widget.classList.contains("open")) setOpen(false);
+      });
+
+      // --- 往消息区加一条气泡，返回该元素（便于之后替换占位）---
+      function addMsg(text, who) {
+        const el = document.createElement("div");
+        el.className = "msg " + who;   // who = "user" | "bot"
+        el.textContent = text;
+        log.appendChild(el);
+        log.scrollTop = log.scrollHeight;   // 滚到底
+        return el;
+      }
+
+      // --- 发送 ---
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+
+        addMsg(text, "user");
+        input.value = "";
+        input.disabled = true;
+        sendBtn.disabled = true;
+
+        // 占位「正在输入…」气泡，拿到回复/失败后原地替换
+        const pending = addMsg("正在输入…", "bot");
+
+        try {
+          const res = await fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: text }),
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          pending.textContent = (data && data.reply) ? data.reply : "（没有收到回复）";
+        } catch (err) {
+          // 现阶段 CORS 会走到这里 —— 属于预期，下一步专门解
+          pending.textContent = "抱歉,暂时连不上助手,请稍后再试 🙏";
+        } finally {
+          log.scrollTop = log.scrollHeight;
+          input.disabled = false;
+          sendBtn.disabled = false;
+          input.focus();
+        }
+      });
+    })();
   </script>
 </body>
 </html>
